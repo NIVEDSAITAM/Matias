@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spin the Wheel Game</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background: #f0f0f0;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        .wheel-container {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            margin: 30px auto;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            transition: transform 4s ease-out;
+        }
+
+        .pointer {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 30px solid black;
+            z-index: 2;
+        }
+
+        button {
+            padding: 12px 25px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        #result {
+            font-size: 22px;
+            font-weight: bold;
+            margin-top: 20px;
+            color: #333;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>🎡 Spin the Wheel Game</h1>
+    <p>Click the button to see who gets selected!</p>
+
+    <div class="wheel-container">
+        <div class="pointer"></div>
+        <canvas id="wheel" width="320" height="320"></canvas>
+    </div>
+
+    <button id="spinButton" onclick="spinWheel()">
+        SPIN THE WHEEL
+    </button>
+
+    <div id="result">Good luck!</div>
+
+    <script>
+        // Wheel entries
+        const options = [
+            "John",
+            "Mark",
+            "Anna",
+            "David",
+            "Sarah",
+            "Peter",
+            "Alex",
+            "Maria"
+        ];
+
+        // Wheel colors
+        const colors = [
+            "#FF6384",
+            "#36A2EB",
+            "#FFCE56",
+            "#4BC0C0",
+            "#9966FF",
+            "#FF9F40",
+            "#C9CBCF",
+            "#66BB6A"
+        ];
+
+        const canvas = document.getElementById("wheel");
+        const ctx = canvas.getContext("2d");
+
+        const center = 160;
+        const radius = 155;
+
+        const sliceAngle = (2 * Math.PI) / options.length;
+
+        let currentRotation = 0;
+        let isSpinning = false;
+
+        // Draw the wheel
+        function drawWheel() {
+
+            options.forEach((option, index) => {
+
+                const startAngle = index * sliceAngle;
+                const endAngle = startAngle + sliceAngle;
+
+                ctx.beginPath();
+                ctx.moveTo(center, center);
+                ctx.arc(
+                    center,
+                    center,
+                    radius,
+                    startAngle,
+                    endAngle
+                );
+
+                ctx.fillStyle = colors[index % colors.length];
+                ctx.fill();
+
+                ctx.strokeStyle = "white";
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                // Draw option labels
+                ctx.save();
+
+                ctx.translate(center, center);
+                ctx.rotate(startAngle + sliceAngle / 2);
+
+                ctx.fillStyle = "white";
+                ctx.font = "bold 14px Arial";
+                ctx.textAlign = "right";
+
+                ctx.fillText(option, radius - 15, 5);
+
+                ctx.restore();
+
+            });
+
+        }
+
+        drawWheel();
+
+        // Spin the wheel
+        function spinWheel() {
+
+            if (isSpinning) return;
+
+            isSpinning = true;
+
+            document.getElementById("result").textContent =
+                "Spinning...";
+
+            document.getElementById("spinButton").disabled = true;
+
+            // Generate random rotation
+            const extraRotation = Math.floor(
+                Math.random() * 360
+            );
+
+            const totalRotation =
+                360 * 5 + extraRotation;
+
+            currentRotation += totalRotation;
+
+            canvas.style.transform =
+                `rotate(${currentRotation}deg)`;
+
+            setTimeout(() => {
+
+                // Calculate winning position
+                const finalAngle =
+                    ((currentRotation % 360) + 360) % 360;
+
+                const pointerAngle =
+                    (360 - finalAngle + 270) % 360;
+
+                const winningIndex =
+                    Math.floor(pointerAngle / (360 / options.length));
+
+                const winner = options[winningIndex];
+
+                document.getElementById("result").textContent =
+                    "🎉 Winner: " + winner + "!";
+
+                isSpinning = false;
+
+                document.getElementById("spinButton").disabled = false;
+
+            }, 4000);
+
+        }
+
+    </script>
+
+</body>
+</html>
